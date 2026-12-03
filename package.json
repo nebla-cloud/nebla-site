@@ -52,6 +52,9 @@
       "vue-demi",
       "@parcel/watcher",
       "sharp"
-    ]
+    ],
+    "overrides": {
+      "tar": "^8.0.2"
+    }
   }
 }
