@@ -54,12 +54,12 @@ function rng(seed) {
 // Per-server character: web servers with traffic, a busier database, a media box that streams,
 // a quiet sync job and a spiky CI runner.
 const PROFILES = {
-  'web-1': { cpu: 18, cpuWave: 8, burst: 0.04, net: 180_000, read: 20_000, write: 90_000 },
-  'web-2': { cpu: 14, cpuWave: 6, burst: 0.04, net: 150_000, read: 18_000, write: 70_000 },
-  'db-1': { cpu: 34, cpuWave: 10, burst: 0.03, net: 420_000, read: 900_000, write: 650_000 },
-  'media': { cpu: 22, cpuWave: 12, burst: 0.06, net: 2_400_000, read: 3_000_000, write: 40_000 },
-  'nas-sync': { cpu: 4, cpuWave: 2, burst: 0.02, net: 30_000, read: 60_000, write: 80_000 },
-  'ci-runner': { cpu: 9, cpuWave: 3, burst: 0.12, net: 60_000, read: 150_000, write: 300_000 },
+  'web-1': { ramGB: 8, memory: 51, cpu: 18, cpuWave: 8, burst: 0.04, net: 180_000, read: 20_000, write: 90_000 },
+  'web-2': { ramGB: 4, memory: 44, cpu: 14, cpuWave: 6, burst: 0.04, net: 150_000, read: 18_000, write: 70_000 },
+  'db-1': { ramGB: 16, memory: 66, cpu: 34, cpuWave: 10, burst: 0.03, net: 420_000, read: 900_000, write: 650_000 },
+  'media': { ramGB: 8, memory: 39, cpu: 22, cpuWave: 12, burst: 0.06, net: 2_400_000, read: 3_000_000, write: 40_000 },
+  'nas-sync': { ramGB: 4, memory: 23, cpu: 4, cpuWave: 2, burst: 0.02, net: 30_000, read: 60_000, write: 80_000 },
+  'ci-runner': { ramGB: 4, memory: 48, cpu: 9, cpuWave: 3, burst: 0.12, net: 60_000, read: 150_000, write: 300_000 },
 }
 const STEP = { hour: 60, day: 1800, week: 10800, month: 43200 }
 
@@ -69,9 +69,10 @@ function metrics(id, name, timeframe) {
   const step = STEP[timeframe] ?? 60
   const end = Math.floor(Date.now() / 1000 / step) * step
   const n = 70
-  const series = { 'cpu': [], 'network.in': [], 'network.out': [], 'disk.read': [], 'disk.write': [] }
+  const series = { 'cpu': [], 'memory.used': [], 'memory.total': [], 'network.in': [], 'network.out': [], 'disk.read': [], 'disk.write': [] }
   // Smoothed noise plus a slow wave and the odd decaying burst reads like a real hour of load.
   const smooth = (a, k) => () => (a = a * k + rand() * (1 - k))
+  const total = p.ramGB * 1024 ** 3
   const noise = smooth(0.5, 0.7)
   const traffic = smooth(0.5, 0.6)
   let burst = 0
@@ -84,6 +85,9 @@ function metrics(id, name, timeframe) {
     const cpu = Math.min(97, Math.max(1, p.cpu * load + p.cpuWave * wave))
     const net = p.net * load * (0.85 + traffic() * 0.3)
     series['cpu'].push([t, +cpu.toFixed(2)])
+    const used = p.memory + 3 * Math.sin(i / 8 + id) + 2 * (load - 1)
+    series['memory.total'].push([t, total])
+    series['memory.used'].push([t, Math.round(total * used / 100)])
     series['network.in'].push([t, Math.round(net)])
     series['network.out'].push([t, Math.round(net * (0.38 + traffic() * 0.08))])
     series['disk.read'].push([t, Math.round(p.read * (0.2 + burst * 2 + noise() * 0.4))])
@@ -144,7 +148,7 @@ try {
     await dialog.locator('input[name=memory_gb]').fill(String(mem))
     await dialog.locator('input[name=disk_gb]').fill(String(disk))
     await dialog.getByRole('button', { name: 'Create server type' }).click()
-    await page.getByText(`${cores} vCPU, ${mem} GB, ${disk} GB`).waitFor()
+    await page.getByRole('button', { name: `Edit ${name}`, exact: true }).waitFor()
   }
   await nav.getByRole('link', { name: 'Get ready' }).click()
   await step('Add an IP pool').getByRole('link', { name: 'Add' }).click()
@@ -324,13 +328,14 @@ try {
     },
   }
 
-  // README: the whole window, sidebar included, at 1440×900.
+  // README: include the sidebar and leave space for the full create form and server details.
   if (readme) {
     mkdirSync(readme, { recursive: true })
-    await page.setViewportSize({ width: 1440, height: 900 })
     for (const scheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme: scheme })
       for (const [name, go] of Object.entries(SHOTS)) {
+        const tall = name === 'create-server' || name === 'server-detail'
+        await page.setViewportSize({ width: 1440, height: tall ? 1000 : 900 })
         await go()
         await settle()
         const png = join(dir, `readme-${name}-${scheme}.png`)
@@ -340,7 +345,6 @@ try {
         console.log(`wrote docs/assets/screenshots/${name}-${scheme}.webp`)
       }
     }
-    await page.setViewportSize({ width: 1440, height: 1000 })
   }
 
   // The site frames the content column (top bar and page) without the sidebar, downscaled to 1600px.
@@ -349,11 +353,13 @@ try {
   await page.goto(`${projectPath}/servers`)
   const sidebar = await menu.boundingBox()
   const left = Math.round(sidebar.x + sidebar.width) // the clip skips its 1px border
-  const width = Math.max(1000, 1280 - left)
-  await page.setViewportSize({ width: left + width, height: 1000 })
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme })
     for (const [name, go] of Object.entries(site)) {
+      // Keep the four graph values and their units on one line.
+      const viewport = name === 'server-detail' ? 1440 : 1280
+      const width = viewport - left
+      await page.setViewportSize({ width: viewport, height: 1000 })
       await go()
       await settle()
       const height = await page.locator('main').first().evaluate((main) => {
@@ -378,8 +384,16 @@ try {
         return Math.ceil(bottom + 24)
       })
       await page.screenshot({ path: join(dir, `${name}-${scheme}.png`), fullPage: true, clip: { x: left + 1, y: 0, width: width - 1, height } })
-      execFileSync('cwebp', ['-quiet', '-q', '88', '-resize', '1600', '0', join(dir, `${name}-${scheme}.png`), '-o', join(out, `${name}-${scheme}.webp`)])
-      console.log(`wrote public/screens/${name}-${scheme}.webp (${Math.round((height * 1600) / (width - 1))}px high)`)
+      const file = join(out, `${name}-${scheme}.webp`)
+      execFileSync('cwebp', ['-quiet', '-q', '88', '-resize', '1600', '0', join(dir, `${name}-${scheme}.png`), '-o', file])
+      // Device scaling and WebP resizing round separately. Report the encoded height for PanelShot.
+      const pixels = await page.evaluate(async (src) => {
+        const img = new Image()
+        img.src = src
+        await img.decode()
+        return img.naturalHeight
+      }, `data:image/webp;base64,${readFileSync(file).toString('base64')}`)
+      console.log(`wrote public/screens/${name}-${scheme}.webp (${pixels}px high)`)
     }
   }
 } catch (err) {

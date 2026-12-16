@@ -46,7 +46,7 @@ const next = ['Snapshots', 'Private networks and floating IPs', 'The reseller mo
     <UContainer class="divide-y divide-default">
       <FeatureRow title="Servers, from create to delete">
         <p>Create a server in one page: location, image, type, IPs, SSH keys, optional cloud-init user data and a name.</p>
-        <p>After that you can rename it, power it on, off, reboot, reset or shut it down, rebuild it from another image, change its type, watch its CPU, disk and network graphs, and delete it.</p>
+        <p>After that you can rename it, power it on, off, reboot, reset or shut it down, rebuild it from another image, change its type, watch its CPU, memory, network and disk graphs, and delete it.</p>
         <p>The web console opens in the browser. Nebla proxies it, so users never need Proxmox credentials or network access to the host.</p>
         <template #visual>
           <PanelShot shot="server-detail" />
