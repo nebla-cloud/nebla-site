@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { parse } from 'yaml'
 
-const CORE = process.env.NEBLA_DEPLOY_DIR ?? '../nebla/deploy'
-const skip = existsSync(`${CORE}/compose.yaml`) ? false : 'core repo not checked out next to the site'
+// The compose file and .env.example of the Nebla release the docs describe.
+const CORE = 'app/data/nebla'
 
 const PAGE = 'content/docs/01.install.md'
 
@@ -15,7 +15,7 @@ test('install page uses the latest Nebla image', () => {
   assert.equal(page.services.panel.image, 'ghcr.io/nebla-cloud/nebla:latest')
 })
 
-test('install page compose matches the repo compose apart from the image', { skip }, () => {
+test('install page compose matches the repo compose apart from the image', () => {
   const md = readFileSync(PAGE, 'utf8')
   const page = parse(blocks(md, 'yaml')[0])
   const repo = parse(readFileSync(`${CORE}/compose.yaml`, 'utf8'))
@@ -28,11 +28,11 @@ test('install page compose matches the repo compose apart from the image', { ski
   assert.deepEqual(page.volumes, repo.volumes)
 })
 
-test('every variable in the page .env exists in .env.example', { skip }, () => {
+test('every variable in the page .env exists in .env.example', () => {
   const md = readFileSync(PAGE, 'utf8')
   const env = blocks(md, 'dotenv').join('\n')
   assert.ok(env, 'the install page has a dotenv block for .env')
-  const known = new Set(readFileSync(`${CORE}/.env.example`, 'utf8').split('\n').map(l => l.replace(/^#\s*/, '').split('=')[0].trim()).filter(Boolean))
+  const known = new Set(readFileSync(`${CORE}/env.example`, 'utf8').split('\n').map(l => l.replace(/^#\s*/, '').split('=')[0].trim()).filter(Boolean))
   for (const line of env.split('\n').filter(l => /^[A-Z_]+=/.test(l))) {
     assert.ok(known.has(line.split('=')[0]), line)
   }
