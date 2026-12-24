@@ -12,7 +12,11 @@ export const REQUIRED_ANCHORS = [
   '/docs/install#back-up',
   '/docs/install#environment-variables',
   '/docs/install#behind-a-reverse-proxy',
-  '/docs/projects#api-tokens'
+  '/docs/projects#api-tokens',
+  '/docs/proxmox#vxlan-host-firewall',
+  '/docs/proxmox-reference#privileges',
+  '/docs/sign-in#single-sign-on',
+  '/docs/cli#install'
 ]
 
 const norm = path => path.replace(/\/$/, '') || '/'
