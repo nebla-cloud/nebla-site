@@ -14,7 +14,7 @@ export default defineContentConfig({
       schema: z.object({
         title: z.string(),
         description: z.string(),
-        group: z.enum(['Get started', 'Use Nebla', 'Reference'])
+        group: z.enum(['Get started', 'Use Nebla', 'Run Nebla', 'Tools', 'API reference', 'Help'])
       })
     })
   }

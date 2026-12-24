@@ -29,6 +29,7 @@ jobs:
       - run: pnpm generate
       - run: pnpm check:brand
       - run: pnpm check:site
+      - run: pnpm check:links
       - name: Layout check
         run: |
           pnpm preview > /dev/null 2>&1 &

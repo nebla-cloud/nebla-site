@@ -1,4 +1,4 @@
-export const DOCS_GROUPS = ['Get started', 'Use Nebla', 'Reference'] as const
+export const DOCS_GROUPS = ['Get started', 'Use Nebla', 'Run Nebla', 'Tools', 'API reference', 'Help'] as const
 
 // Every docs page in sidebar order, grouped for the sidebar.
 export async function useDocsNav() {
