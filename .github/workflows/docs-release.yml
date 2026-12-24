@@ -1,0 +1,76 @@
+name: Docs release check
+
+# Checks the docs against the latest Nebla release once a day. If they cover it, the release's API spec, settings and
+# commands are committed to main, which redeploys the site. If something is missing, a pull request lists it instead.
+on:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: docs-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compare with the latest release
+        id: sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/sync-release.mjs --body="$RUNNER_TEMP/body.md" | tee "$RUNNER_TEMP/result.json"
+          jq -r '"changed=\(.changed)", "version=\(.version // "")", "gaps=\(.gaps // [] | length)"' "$RUNNER_TEMP/result.json" >> "$GITHUB_OUTPUT"
+      - name: Run the checks
+        id: checks
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          failed=""
+          for check in test generate check:brand check:site check:links; do
+            echo "::group::pnpm $check"
+            pnpm "$check" || failed="$failed $check"
+            echo "::endgroup::"
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+      - name: Commit, or open a pull request
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.sync.outputs.version }}
+          GAPS: ${{ steps.sync.outputs.gaps }}
+          FAILED: ${{ steps.checks.outputs.failed }}
+        run: |
+          branch="docs/nebla-v$VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/data/nebla
+          if [ "$GAPS" = 0 ] && [ -z "$FAILED" ]; then
+            git commit -m "docs: match Nebla v$VERSION"
+            git push
+            exit 0
+          fi
+          # Someone may already be writing the missing docs there.
+          if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
+            echo "::notice::$branch already exists, so it was left alone."
+            exit 0
+          fi
+          if [ -n "$FAILED" ]; then
+            printf '\nFailed checks:%s. The workflow run has the details: %s\n' "$FAILED" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$RUNNER_TEMP/body.md"
+          fi
+          git switch -c "$branch"
+          git commit -m "docs: start Nebla v$VERSION"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Docs for Nebla v$VERSION" --body-file "$RUNNER_TEMP/body.md"
