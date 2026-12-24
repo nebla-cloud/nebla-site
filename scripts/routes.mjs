@@ -29,7 +29,25 @@ export const DOCS = [
   '/docs/troubleshooting'
 ]
 
-export const ROUTES = ['/', '/features', '/homelab', '/resellers', '/roadmap', '/open-source', '/privacy', ...DOCS]
+// API reference pages, in sidebar order. segment is the first part of the API path, guide the page that explains it.
+export const API_RESOURCES = [
+  { slug: 'locations', segment: 'locations', title: 'Locations', guide: '/docs/admin' },
+  { slug: 'server-types', segment: 'server_types', title: 'Server types', guide: '/docs/admin' },
+  { slug: 'images', segment: 'images', title: 'Images', guide: '/docs/admin' },
+  { slug: 'ssh-keys', segment: 'ssh_keys', title: 'SSH keys', guide: '/docs/projects' },
+  { slug: 'servers', segment: 'servers', title: 'Servers', guide: '/docs/servers' },
+  { slug: 'volumes', segment: 'volumes', title: 'Volumes', guide: '/docs/volumes' },
+  { slug: 'snapshots', segment: 'snapshots', title: 'Snapshots', guide: '/docs/snapshots' },
+  { slug: 'firewalls', segment: 'firewalls', title: 'Firewalls', guide: '/docs/firewalls' },
+  { slug: 'networks', segment: 'networks', title: 'Private networks', guide: '/docs/networks' },
+  { slug: 'primary-ips', segment: 'primary_ips', title: 'Primary IPs', guide: '/docs/primary-ips' },
+  { slug: 'floating-ips', segment: 'floating_ips', title: 'Floating IPs', guide: '/docs/floating-ips' },
+  { slug: 'actions', segment: 'actions', title: 'Actions', guide: '/docs/api' }
+]
+
+export const API_ROUTES = API_RESOURCES.map(r => `/docs/api/${r.slug}`)
+
+export const ROUTES = ['/', '/features', '/homelab', '/resellers', '/roadmap', '/open-source', '/privacy', ...DOCS, ...API_ROUTES]
 
 // Short links: prerendered as redirect pages, kept out of the sitemap and page checks. nginx answers them with a 302.
 // /discord: permanent Discord invite (never expires), lands in #welcome.

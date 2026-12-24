@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ groups: { label: string, pages: { path: string, title: string }[] }[] }>()
+defineProps<{ groups: { label: string, pages: { path: string, label: string }[] }[] }>()
 const route = useRoute()
 const current = computed(() => route.path.replace(/\/$/, '') || '/')
 </script>
@@ -16,7 +16,7 @@ const current = computed(() => route.path.replace(/\/$/, '') || '/')
             class="-ml-px block border-l py-1.5 pl-4 transition-colors"
             :class="current === p.path ? 'border-(--ui-text-highlighted) font-medium text-highlighted' : 'border-transparent text-toned hover:border-accented hover:text-highlighted'"
           >
-            {{ p.title }}
+            {{ p.label }}
           </NuxtLink>
         </li>
       </ul>
