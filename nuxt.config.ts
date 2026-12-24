@@ -20,7 +20,7 @@ export default defineNuxtConfig({
   fonts: {
     families: [{ name: 'Onest', provider: 'google', weights: [400, 500, 600, 700, 800] }]
   },
-  content: { build: { markdown: { highlight: { theme: { light: 'github-light-high-contrast', default: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }, langs: ['yaml', 'dotenv', 'sh', 'bash', 'json', 'ini'] } } } },
+  content: { build: { markdown: { highlight: { theme: { light: 'github-light-high-contrast', default: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }, langs: ['yaml', 'dotenv', 'sh', 'bash', 'json', 'ini', 'go', 'hcl', 'nginx'] } } } },
   icon: { serverBundle: 'local', clientBundle: { scan: true } },
   routeRules: {
     ...Object.fromEntries(Object.entries(REDIRECTS).map(([from, to]) => [from, { redirect: { to, statusCode: 302 } }])),
