@@ -30,10 +30,11 @@ jobs:
       - run: pnpm check:brand
       - run: pnpm check:site
       - run: pnpm check:links
-      - name: Layout check
+      - name: Search and layout checks
         run: |
           pnpm preview > /dev/null 2>&1 &
           npx --yes wait-on@8 http://localhost:3000
+          pnpm check:search
           pnpm check:layout
           pnpm check:layout --dark
       - if: failure()

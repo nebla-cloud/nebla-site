@@ -11,8 +11,11 @@ const routes = args.filter(a => a.startsWith('/'))
 mkdirSync('shots', { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
 const errs = []
-for (const route of routes.length ? routes : ROUTES) {
-  for (const width of WIDTHS) {
+const jobs = (routes.length ? routes : ROUTES).flatMap(route => WIDTHS.map(width => ({ route, width })))
+// A few pages at a time, so checking every docs page stays quick.
+await Promise.all(Array.from({ length: 6 }, async () => {
+  for (let job = jobs.shift(); job; job = jobs.shift()) {
+    const { route, width } = job
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce' })
     const res = await page.goto(base + route, { waitUntil: 'networkidle' })
     if (!res?.ok()) errs.push(`${route}@${width}: HTTP ${res?.status()}`)
@@ -55,7 +58,7 @@ for (const route of routes.length ? routes : ROUTES) {
     await page.screenshot({ path: `shots/${name}-${width}${dark ? '-dark' : ''}.png`, fullPage: true })
     await page.close()
   }
-}
+}))
 await browser.close()
 errs.forEach(e => console.error(e))
 console.log(errs.length ? `check-layout: ${errs.length} problem(s)` : `check-layout: ok${dark ? ' (dark)' : ''}`)

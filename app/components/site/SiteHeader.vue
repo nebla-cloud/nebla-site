@@ -3,6 +3,7 @@ import { site } from '~/data/site'
 
 const open = ref(false)
 const route = useRoute()
+const inDocs = computed(() => /^\/docs(\/|$)/.test(route.path))
 watch(() => route.path, () => { open.value = false })
 </script>
 
@@ -24,6 +25,7 @@ watch(() => route.path, () => { open.value = false })
         </ULink>
       </nav>
       <div class="ml-auto flex items-center gap-1">
+        <DocsSearch v-if="inDocs" />
         <UButton
           v-for="c in site.community"
           :key="c.label"

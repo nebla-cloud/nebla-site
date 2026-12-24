@@ -21,11 +21,18 @@ export default defineNuxtConfig({
     families: [{ name: 'Onest', provider: 'google', weights: [400, 500, 600, 700, 800] }]
   },
   content: { build: { markdown: { highlight: { theme: { light: 'github-light-high-contrast', default: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }, langs: ['yaml', 'dotenv', 'sh', 'bash', 'json', 'ini', 'go', 'hcl', 'nginx'] } } } },
-  icon: { serverBundle: 'local', clientBundle: { scan: true } },
+  // Every icon ships with the site, also those named in app/data. Without the bundle, an icon that loads slowly during
+  // the build would be fetched from Iconify by each visitor.
+  icon: {
+    serverBundle: 'local',
+    clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}', 'content/**/*.md'] } },
+    fallbackToApi: false,
+    fetchTimeout: 15000
+  },
   routeRules: {
     ...Object.fromEntries(Object.entries(REDIRECTS).map(([from, to]) => [from, { redirect: { to, statusCode: 302 } }])),
     ...Object.fromEntries(Object.entries(MOVED).map(([from, to]) => [from, { redirect: { to, statusCode: 301 } }]))
   },
-  nitro: { prerender: { routes: [...ROUTES, ...Object.keys(REDIRECTS), ...Object.keys(MOVED), '/sitemap.xml'], crawlLinks: true, failOnError: true } },
+  nitro: { prerender: { routes: [...ROUTES, ...Object.keys(REDIRECTS), ...Object.keys(MOVED), '/sitemap.xml', '/docs-search.json'], crawlLinks: true, failOnError: true } },
   compatibilityDate: '2026-11-01'
 })

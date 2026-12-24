@@ -89,6 +89,11 @@
   text-decoration: none;
 }
 
+/* Long commands and paths in a sentence wrap on narrow phones. */
+.prose-docs :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
 .prose-docs td:not(:first-child) code {
   white-space: normal;
   overflow-wrap: anywhere;

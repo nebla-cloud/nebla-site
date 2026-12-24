@@ -42,6 +42,26 @@ export function checkRedirect(route, html, to) {
   return content.includes(`url=${to}`) ? [] : [`${route}: does not redirect to ${to}`]
 }
 
+// The docs search index must cover every docs page and point only at pages and headings that exist.
+export function checkSearch(index, pages) {
+  const ids = new Map(pages.map(({ route, html }) => [route, new Set(parse(html).querySelectorAll('[id]').map(e => e.getAttribute('id')))]))
+  const errs = []
+  const seen = new Set()
+  for (const { id, title, level } of index) {
+    const [path, hash] = id.split('#')
+    if (seen.has(id)) errs.push(`search: ${id} is listed twice`)
+    seen.add(id)
+    if (!title?.trim()) errs.push(`search: ${id} has no title`)
+    if (hash && level === 1) errs.push(`search: ${id} repeats its page`)
+    if (!ids.has(path)) errs.push(`search: no page ${path}`)
+    else if (hash && !ids.get(path).has(hash)) errs.push(`search: no #${hash} on ${path}`)
+  }
+  for (const route of ids.keys()) {
+    if (/^\/docs(\/|$)/.test(route) && !seen.has(route)) errs.push(`search: no entry for ${route}`)
+  }
+  return errs
+}
+
 export function checkOutput(dir, routes = ROUTES, redirects = { ...REDIRECTS, ...MOVED }) {
   const errs = []
   const pages = []
@@ -65,6 +85,11 @@ export function checkOutput(dir, routes = ROUTES, redirects = { ...REDIRECTS, ..
     const file = join(dir, route, 'index.html')
     if (!existsSync(file)) errs.push(`${route}: redirect not generated (${file})`)
     else errs.push(...checkRedirect(route, readFileSync(file, 'utf8'), to))
+  }
+  if (routes.some(r => r === '/docs')) {
+    const search = join(dir, 'docs-search.json')
+    if (!existsSync(search)) errs.push('docs-search.json: not generated')
+    else errs.push(...checkSearch(JSON.parse(readFileSync(search, 'utf8')), pages))
   }
   return [...errs, ...checkPages(pages)]
 }
