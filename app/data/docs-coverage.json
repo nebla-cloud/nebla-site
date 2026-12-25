@@ -25,6 +25,8 @@
   "/admin/settings/email": "/docs/email",
   "/admin/settings/email/test": "/docs/email",
   "/admin/settings/sso": "/docs/sign-in",
+  "/admin/audit_log": "/docs/audit-log",
+  "/admin/audit_log/export": "/docs/audit-log",
   "/admin/users": "/docs/admin",
   "/admin/users/{id}": "/docs/admin",
   "/admin/users/{id}/password": "/docs/admin",
