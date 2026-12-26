@@ -23,6 +23,8 @@ export const DOCS = [
   '/docs/upgrade',
   '/docs/proxmox-reference',
   '/docs/rescue-operations',
+  '/docs/audit-log',
+  '/docs/webhooks',
   '/docs/cli',
   '/docs/terraform',
   '/docs/sdk',
