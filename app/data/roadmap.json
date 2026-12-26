@@ -6,6 +6,8 @@
     "v0.3",
     "v0.4",
     "v0.5",
+    "v0.6",
+    "v0.7",
     "v1.0",
     "Later"
   ],
@@ -125,24 +127,6 @@
       "size": "L"
     },
     {
-      "title": "Backups with Proxmox Backup Server",
-      "body": "Daily and on-demand backups of a server's boot disk on PBS, keeping the last few, with restore in place. In the panel and the CLI.",
-      "url": null,
-      "status": "Shipped",
-      "release": "v0.3",
-      "area": "Storage",
-      "size": "M"
-    },
-    {
-      "title": "Private networks",
-      "body": "Private networks between a project's servers, built on Proxmox SDN.",
-      "url": null,
-      "status": "Shipped",
-      "release": "v0.3",
-      "area": "Networking",
-      "size": "L"
-    },
-    {
       "title": "Firewalls",
       "body": "User-defined firewall rules you can apply to servers, on top of today's anti-spoofing.",
       "url": null,
@@ -197,82 +181,55 @@
       "size": "M"
     },
     {
-      "title": "Snapshots",
-      "body": "Save a copy of a server's boot disk and restore it later.",
+      "title": "Floating IPs",
+      "body": "IPs you can move between servers for failover.",
       "url": null,
-      "status": "In design",
+      "status": "Shipped",
       "release": "v0.3",
+      "area": "Networking",
+      "size": "M"
+    },
+    {
+      "title": "Backups with Proxmox Backup Server",
+      "body": "Daily and on-demand backups of a server's boot disk on PBS, keeping the last few, with restore in place. In the panel and the CLI.",
+      "url": null,
+      "status": "Shipped",
+      "release": "v0.4",
       "area": "Storage",
       "size": "M"
     },
     {
-      "title": "Floating IPs",
-      "body": "IPs you can move between servers for failover.",
+      "title": "Private networks",
+      "body": "Private networks between a project's servers, built on Proxmox SDN.",
       "url": null,
-      "status": "In design",
-      "release": "v0.3",
+      "status": "Shipped",
+      "release": "v0.4",
       "area": "Networking",
-      "size": "M"
-    },
-    {
-      "title": "Primary IP management",
-      "body": "Keep a server's IP when it's deleted and assign it to another server later.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.3",
-      "area": "Networking",
-      "size": "M"
+      "size": "L"
     },
     {
       "title": "Go SDK",
       "body": "A documented, versioned Go client for the Nebla API.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.4",
       "area": "Integrations",
       "size": "S"
     },
     {
-      "title": "Terraform provider",
-      "body": "Manage servers, keys, networks and volumes as code. Built on the Go SDK.",
+      "title": "Primary IP management",
+      "body": "Keep a server's IP when it's deleted and assign it to another server later.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.4",
-      "area": "Integrations",
-      "size": "L"
-    },
-    {
-      "title": "OIDC / SSO login",
-      "body": "Log in through an identity provider such as Authentik, Keycloak or any OIDC provider.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.4",
-      "area": "Access",
-      "size": "M"
-    },
-    {
-      "title": "Webhooks and audit log export",
-      "body": "Send activity events to your own endpoints and export the audit log.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.4",
-      "area": "Integrations",
-      "size": "M"
-    },
-    {
-      "title": "Metrics alerts",
-      "body": "Alerts on CPU, disk and network thresholds, sent by email or webhook.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.4",
-      "area": "Observability",
+      "area": "Networking",
       "size": "M"
     },
     {
       "title": "Delete and rebuild protection",
       "body": "Lock a server so it can't be deleted or rebuilt by mistake.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.4",
       "area": "Compute",
       "size": "S"
@@ -281,79 +238,52 @@
       "title": "Reset root password",
       "body": "Set a new root password on a running server through the guest agent.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.4",
       "area": "Compute",
       "size": "S"
-    },
-    {
-      "title": "Custom images",
-      "body": "Turn a snapshot into an image and create servers from it, or upload your own qcow2.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.4",
-      "area": "Images",
-      "size": "M"
     },
     {
       "title": "Memory usage in server metrics",
       "body": "Show memory use next to CPU, disk and network in a server's graphs and Overview.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.4",
       "area": "Observability",
       "size": "S"
     },
     {
-      "title": "Placement rules and live migration",
-      "body": "Smarter placement across a cluster's nodes and moving running servers between nodes.",
+      "title": "Snapshots",
+      "body": "Save a copy of a server's boot disk and restore it later.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
+      "release": "v0.4",
+      "area": "Storage",
+      "size": "M"
+    },
+    {
+      "title": "Terraform provider",
+      "body": "Manage servers, keys, networks and volumes as code. Built on the Go SDK.",
+      "url": null,
+      "status": "Shipped",
       "release": "v0.5",
-      "area": "Compute",
+      "area": "Integrations",
       "size": "L"
     },
     {
-      "title": "IPv6: routed /64 per server and IPv6-only pools",
-      "body": "Servers already get an optional IPv6 address. This adds a routed /64 per server and IPv6-only pools.",
+      "title": "OIDC / SSO login",
+      "body": "Log in through an identity provider such as Authentik, Keycloak or any OIDC provider.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.5",
-      "area": "Networking",
+      "area": "Access",
       "size": "M"
     },
     {
-      "title": "Mobile-friendly web panel",
-      "body": "Check status and power-cycle servers from a phone.",
+      "title": "Custom images",
+      "body": "Turn a snapshot into an image and create servers from it, or upload your own qcow2.",
       "url": null,
-      "status": "Planned",
-      "release": "v0.5",
-      "area": "Web UI",
-      "size": "M"
-    },
-    {
-      "title": "Docs site",
-      "body": "A real documentation site with guides and an API reference.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.5",
-      "area": "Docs",
-      "size": "M"
-    },
-    {
-      "title": "One-click apps",
-      "body": "An official catalog of ready-to-run apps, such as Docker, Nextcloud and WordPress, set up on a new server through cloud-init.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.5",
-      "area": "Images",
-      "size": "L"
-    },
-    {
-      "title": "OS template store",
-      "body": "A larger, browsable catalog of OS images that admins add from the panel, extending today's built-in templates.",
-      "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.5",
       "area": "Images",
       "size": "M"
@@ -362,9 +292,81 @@
       "title": "Rescue mode",
       "body": "Boot a server into a rescue system to repair a broken OS or recover files.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.5",
       "area": "Compute",
+      "size": "M"
+    },
+    {
+      "title": "Webhooks and audit log export",
+      "body": "Send activity events to your own endpoints and export the audit log.",
+      "url": null,
+      "status": "Shipped",
+      "release": "v0.6",
+      "area": "Integrations",
+      "size": "L"
+    },
+    {
+      "title": "Metrics alerts",
+      "body": "Alerts on CPU, disk and network thresholds, sent by email or webhook.",
+      "url": null,
+      "status": "Shipped",
+      "release": "v0.6",
+      "area": "Observability",
+      "size": "L"
+    },
+    {
+      "title": "Docs site",
+      "body": "A real documentation site with guides and an API reference.",
+      "url": null,
+      "status": "Shipped",
+      "release": "v0.6",
+      "area": "Docs",
+      "size": "M"
+    },
+    {
+      "title": "Placement rules and live migration",
+      "body": "Smarter placement across a cluster's nodes and moving running servers between nodes.",
+      "url": null,
+      "status": "Planned",
+      "release": "v0.7",
+      "area": "Compute",
+      "size": "L"
+    },
+    {
+      "title": "IPv6: routed /64 per server and IPv6-only pools",
+      "body": "Servers already get an optional IPv6 address. This adds a routed /64 per server and IPv6-only pools.",
+      "url": null,
+      "status": "Planned",
+      "release": "v0.7",
+      "area": "Networking",
+      "size": "M"
+    },
+    {
+      "title": "Mobile-friendly web panel",
+      "body": "Check status and power-cycle servers from a phone.",
+      "url": null,
+      "status": "Planned",
+      "release": "v0.7",
+      "area": "Web UI",
+      "size": "M"
+    },
+    {
+      "title": "One-click apps",
+      "body": "An official catalog of ready-to-run apps, such as Docker, Nextcloud and WordPress, set up on a new server through cloud-init.",
+      "url": null,
+      "status": "Planned",
+      "release": "v0.7",
+      "area": "Images",
+      "size": "L"
+    },
+    {
+      "title": "OS template store",
+      "body": "A larger, browsable catalog of OS images that admins add from the panel, extending today's built-in templates.",
+      "url": null,
+      "status": "Planned",
+      "release": "v0.7",
+      "area": "Images",
       "size": "M"
     },
     {
@@ -372,7 +374,7 @@
       "body": "Attach an ISO to a server and install any OS by hand through the console.",
       "url": null,
       "status": "Planned",
-      "release": "v0.5",
+      "release": "v0.7",
       "area": "Compute",
       "size": "M"
     },
@@ -381,7 +383,7 @@
       "body": "Set PTR records for your IPs, through a DNS backend such as PowerDNS.",
       "url": null,
       "status": "Planned",
-      "release": "v0.5",
+      "release": "v0.7",
       "area": "Networking",
       "size": "M"
     },
@@ -390,7 +392,7 @@
       "body": "Spread a set of servers across different nodes for redundancy.",
       "url": null,
       "status": "Planned",
-      "release": "v0.5",
+      "release": "v0.7",
       "area": "Compute",
       "size": "S"
     },
