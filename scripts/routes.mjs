@@ -45,6 +45,8 @@ export const API_RESOURCES = [
   { slug: 'networks', segment: 'networks', title: 'Private networks', guide: '/docs/networks' },
   { slug: 'primary-ips', segment: 'primary_ips', title: 'Primary IPs', guide: '/docs/primary-ips' },
   { slug: 'floating-ips', segment: 'floating_ips', title: 'Floating IPs', guide: '/docs/floating-ips' },
+  { slug: 'alerts', segment: 'alerts', title: 'Alerts', guide: '/docs/alerts' },
+  { slug: 'alert-incidents', segment: 'alert_incidents', title: 'Alert history', guide: '/docs/alerts' },
   { slug: 'actions', segment: 'actions', title: 'Actions', guide: '/docs/api' }
 ]
 
