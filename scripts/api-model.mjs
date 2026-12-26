@@ -32,6 +32,8 @@ const EXAMPLES = {
   postNetworks: { name: 'backend', location: 'home', ip_range: '10.0.0.0/16' },
   putNetwork: { name: 'internal' },
   attachServerToNetwork: { network: 'backend', ip: '10.0.0.5' },
+  postAlerts: { name: 'High CPU', metric: 'server_cpu', limit: 90, for_minutes: 10, scope: 'all', remind: 'never', recipients: [1], enabled: true },
+  putAlert: { name: 'Disk almost full', metric: 'server_disk_full', limit: 85, for_minutes: 0, scope: 'label', selector: 'env=prod', remind: 'daily', recipients: [1], enabled: true },
   postPrimaryIps: { type: 'ipv4', location: 'home', name: 'web-ip', auto_delete: false },
   putPrimaryIp: { auto_delete: false },
   postFloatingIps: { type: 'ipv4', location: 'home', name: 'web-vip' },
