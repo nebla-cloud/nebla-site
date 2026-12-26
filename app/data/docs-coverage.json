@@ -37,6 +37,7 @@
   "/admin/locations": "/docs/admin",
   "/admin/locations/{id}": "/docs/admin",
   "/admin/locations/{id}/sync_nodes": "/docs/admin",
+  "/admin/locations/{id}/placement": "/docs/admin",
   "/admin/locations/{id}/nodes/{node_id}": "/docs/admin",
   "/admin/location_enrollments": "/docs/proxmox",
   "/admin/location_enrollments/{id}": "/docs/proxmox",
