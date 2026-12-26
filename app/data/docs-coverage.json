@@ -21,6 +21,8 @@
   "floating_ips": "/docs/floating-ips",
   "networks": "/docs/networks",
   "primary_ips": "/docs/primary-ips",
+  "alerts": "/docs/alerts",
+  "alert_incidents": "/docs/alerts",
   "/admin/settings": "/docs/admin",
   "/admin/settings/email": "/docs/email",
   "/admin/settings/email/test": "/docs/email",
