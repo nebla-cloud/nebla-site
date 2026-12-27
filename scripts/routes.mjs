@@ -26,6 +26,7 @@ export const DOCS = [
   '/docs/rescue-operations',
   '/docs/audit-log',
   '/docs/webhooks',
+  '/docs/moving-servers',
   '/docs/cli',
   '/docs/terraform',
   '/docs/sdk',
