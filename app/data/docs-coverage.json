@@ -64,6 +64,7 @@
   "/admin/images": "/docs/admin",
   "/admin/images/{id}": "/docs/admin",
   "/admin/catalog": "/docs/admin",
+  "/admin/catalog/check": "/docs/admin",
   "/admin/catalog/{key}/locations/{location_id}/enable": "/docs/admin",
   "/admin/catalog/{key}/locations/{location_id}/refresh": "/docs/admin",
   "/admin/catalog/{key}/locations/{location_id}/disable": "/docs/admin",
