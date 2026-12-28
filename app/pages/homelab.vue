@@ -31,7 +31,7 @@ const lines = [
 
       <FeatureRow title="No VMIDs, storages or bridges" flip>
         <p>When you only want a Debian box for an afternoon, Nebla picks the node, the VMID, the disk storage and the IP for you. You choose an image and a size.</p>
-        <p>Official images for Debian, Ubuntu, Rocky Linux, AlmaLinux and Fedora are one click away on Proxmox VE 8.4 or later.</p>
+        <p>Official images for Debian, Ubuntu, Rocky Linux, AlmaLinux, CentOS Stream, Fedora, openSUSE and Arch Linux are one click away on Proxmox VE 8.4 or later.</p>
         <template #visual>
           <PanelShot shot="server-list" />
         </template>
