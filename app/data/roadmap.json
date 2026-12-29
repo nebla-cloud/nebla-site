@@ -8,6 +8,7 @@
     "v0.5",
     "v0.6",
     "v0.7",
+    "v0.8",
     "v1.0",
     "Later"
   ],
@@ -365,7 +366,7 @@
       "body": "Servers already get an optional IPv6 address. This adds a routed /64 per server and IPv6-only pools.",
       "url": null,
       "status": "Planned",
-      "release": "v0.7",
+      "release": "v0.8",
       "area": "Networking",
       "size": "M"
     },
@@ -374,7 +375,7 @@
       "body": "An official catalog of ready-to-run apps, such as Docker, Nextcloud and WordPress, set up on a new server through cloud-init.",
       "url": null,
       "status": "Planned",
-      "release": "v0.7",
+      "release": "v0.8",
       "area": "Images",
       "size": "L"
     },
@@ -383,7 +384,7 @@
       "body": "Attach an ISO to a server and install any OS by hand through the console.",
       "url": null,
       "status": "Planned",
-      "release": "v0.7",
+      "release": "v0.8",
       "area": "Compute",
       "size": "M"
     },
@@ -392,7 +393,7 @@
       "body": "Set PTR records for your IPs, through a DNS backend such as PowerDNS.",
       "url": null,
       "status": "Planned",
-      "release": "v0.7",
+      "release": "v0.8",
       "area": "Networking",
       "size": "M"
     },
