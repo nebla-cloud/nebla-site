@@ -134,9 +134,18 @@ try {
   await page.getByRole('button', { name: 'Connect location' }).click()
   await page.waitForURL(/\/admin\/locations\/\d+$/)
   await nav.getByRole('link', { name: 'Get ready' }).click()
-  await step('Turn on OS images').getByRole('link', { name: 'Choose images' }).click()
+  await step('Add OS images').getByRole('link', { name: 'Choose images' }).click()
+  const osTab = name => page.getByRole('navigation', { name: 'OS image sections' }).getByRole('link', { name })
+  await osTab('Store').click()
+  for (const system of ['Debian', 'Ubuntu']) {
+    await page.getByRole('button', { name: `Add ${system}`, exact: true }).click()
+    // The only location is already ticked, and the newest version picked.
+    const add = page.getByRole('dialog', { name: `Add ${system}` })
+    await add.getByRole('button', { name: 'Add', exact: true }).click()
+    await add.waitFor({ state: 'hidden' })
+  }
+  await osTab('Installed').click()
   for (const os of ['Debian 13', 'Ubuntu 24.04']) {
-    await page.getByRole('button', { name: `Enable ${os} in home` }).click()
     await page.getByRole('button', { name: `${os} in home: Ready. Show details` }).waitFor()
   }
   await nav.getByRole('link', { name: 'Get ready' }).click()

@@ -54,7 +54,7 @@ const next = ['Snapshots', 'Private networks and floating IPs', 'The reseller mo
       </FeatureRow>
 
       <FeatureRow title="OS images in one click" flip>
-        <p>Nebla ships a catalog of official cloud images for Debian, Ubuntu, Rocky Linux, AlmaLinux and Fedora. An admin enables an image for a location and Nebla downloads it through the Proxmox API and builds the template.</p>
+        <p>Nebla ships a catalog of official cloud images for Debian, Ubuntu, Rocky Linux, AlmaLinux, CentOS Stream, Fedora, openSUSE and Arch Linux. An admin adds an image from the store to a location and Nebla downloads it through the Proxmox API and builds the template.</p>
         <p>This needs Proxmox VE 8.4 or later. You can also register your own cloud-init templates, which works on every supported version.</p>
         <template #visual>
           <TerminalSession :lines="[...imageLines]" />
