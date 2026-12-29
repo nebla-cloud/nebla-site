@@ -328,10 +328,37 @@
       "title": "Placement rules and live migration",
       "body": "Smarter placement across a cluster's nodes and moving running servers between nodes.",
       "url": null,
-      "status": "Planned",
+      "status": "Shipped",
       "release": "v0.7",
       "area": "Compute",
       "size": "L"
+    },
+    {
+      "title": "Mobile-friendly web panel",
+      "body": "Check status and power-cycle servers from a phone.",
+      "url": null,
+      "status": "Shipped",
+      "release": "v0.7",
+      "area": "Web UI",
+      "size": "M"
+    },
+    {
+      "title": "OS template store",
+      "body": "A larger, browsable catalog of OS images that admins add from the panel, extending today's built-in templates.",
+      "url": null,
+      "status": "Shipped",
+      "release": "v0.7",
+      "area": "Images",
+      "size": "M"
+    },
+    {
+      "title": "Placement groups",
+      "body": "Spread a set of servers across different nodes for redundancy.",
+      "url": null,
+      "status": "Shipped",
+      "release": "v0.7",
+      "area": "Compute",
+      "size": "S"
     },
     {
       "title": "IPv6: routed /64 per server and IPv6-only pools",
@@ -343,15 +370,6 @@
       "size": "M"
     },
     {
-      "title": "Mobile-friendly web panel",
-      "body": "Check status and power-cycle servers from a phone.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.7",
-      "area": "Web UI",
-      "size": "M"
-    },
-    {
       "title": "One-click apps",
       "body": "An official catalog of ready-to-run apps, such as Docker, Nextcloud and WordPress, set up on a new server through cloud-init.",
       "url": null,
@@ -359,15 +377,6 @@
       "release": "v0.7",
       "area": "Images",
       "size": "L"
-    },
-    {
-      "title": "OS template store",
-      "body": "A larger, browsable catalog of OS images that admins add from the panel, extending today's built-in templates.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.7",
-      "area": "Images",
-      "size": "M"
     },
     {
       "title": "Mount an ISO",
@@ -386,15 +395,6 @@
       "release": "v0.7",
       "area": "Networking",
       "size": "M"
-    },
-    {
-      "title": "Placement groups",
-      "body": "Spread a set of servers across different nodes for redundancy.",
-      "url": null,
-      "status": "Planned",
-      "release": "v0.7",
-      "area": "Compute",
-      "size": "S"
     },
     {
       "title": "v1.0: stable API and upgrade path",
