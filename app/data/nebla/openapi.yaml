@@ -1568,6 +1568,32 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
         default: { $ref: "#/components/responses/Error" }
+  /admin/locations/{id}/placement:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    put:
+      operationId: putAdminLocationPlacement
+      summary: Choose how the location picks a node for new servers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [strategy]
+              properties:
+                strategy: { $ref: "#/components/schemas/PlacementStrategy" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminLocation" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
   /admin/locations/{id}/nodes/{node_id}:
     parameters:
       - $ref: "#/components/parameters/ID"
@@ -1593,6 +1619,192 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/locations/{id}/nodes/{node_id}/servers:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+      - name: node_id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      operationId: getAdminLocationNodeServers
+      summary: List the servers on a node, each with its open or last move
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [servers, meta]
+                properties:
+                  servers:
+                    type: array
+                    items: { $ref: "#/components/schemas/AdminNodeServer" }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/locations/{id}/nodes/{node_id}/empty:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+      - name: node_id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      operationId: getAdminLocationNodeEmpty
+      summary: Preview moving all servers of a node to other nodes
+      description: >-
+        Changes nothing. The answer is an estimate: every server is checked again when its turn comes. Refused with 503
+        pve_unreachable when Proxmox can't be read.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmptyCheck" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    post:
+      operationId: postAdminLocationNodeEmpty
+      summary: Move all servers of a node to other nodes, one after the other
+      description: >-
+        Switches the node off for new servers, and leaves it off. Refused with 409 empty_running while a node of the
+        location is being emptied, 409 empty_blocked when nothing can start, 409 move_choice_needed when firewall has to
+        say how running servers with a firewall move, and 503 pve_unreachable when Proxmox can't be read.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmptyInput" }
+      responses:
+        "201":
+          description: The run started
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [run]
+                properties:
+                  run: { $ref: "#/components/schemas/EmptyRun" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/locations/{id}/nodes/{node_id}/empty/run:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+      - name: node_id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    get:
+      operationId: getAdminLocationNodeEmptyRun
+      summary: Get the run that empties a node, or its last one
+      responses:
+        "200":
+          description: OK; run is null when the node was never emptied
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [run]
+                properties:
+                  run:
+                    nullable: true
+                    allOf: [{ $ref: "#/components/schemas/EmptyRun" }]
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/locations/{id}/nodes/{node_id}/empty/stop:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+      - name: node_id
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    post:
+      operationId: postAdminLocationNodeEmptyStop
+      summary: Stop emptying a node
+      description: >-
+        The server that is moving now is finished first; the others stay. A run that has ended already is returned
+        unchanged. Refused with 404 when the node was never emptied.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [run]
+                properties:
+                  run: { $ref: "#/components/schemas/EmptyRun" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/servers/{id}/move:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    get:
+      operationId: getAdminServerMove
+      summary: Preview how a server can move to another node of its location
+      description: >-
+        Changes nothing. The answer is an estimate; everything is checked again when the move starts. Refused with 503
+        pve_unreachable when Proxmox can't be read.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MoveCheck" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    post:
+      operationId: postAdminServerMove
+      summary: Move a server to another node of its location
+      description: >-
+        The server is checked again first. Refused with 409 move_blocked when it can't move, 409 move_choice_needed when
+        running has to say how a running server moves, 409 locked while another action runs on it or Proxmox has locked its VM, 422
+        move_override_needed when the named node needs override, and 422 move_target_unavailable when the named node
+        can't take it, and 503 pve_unreachable when Proxmox can't be read.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MoveInput" }
+      responses:
+        "201":
+          description: The move started
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [action]
+                properties:
+                  action: { $ref: "#/components/schemas/AdminAction" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
         default: { $ref: "#/components/responses/Error" }
   /admin/location_enrollments:
     get:
@@ -1906,7 +2118,7 @@ paths:
   /admin/catalog:
     get:
       operationId: getAdminCatalog
-      summary: List built-in OS image entries with per-location build state
+      summary: List OS image entries with per-location build state and the list's source
       responses:
         "200":
           description: OK
@@ -1914,13 +2126,24 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [catalog]
+                required: [catalog, source]
                 properties:
                   catalog:
                     type: array
                     items: { $ref: "#/components/schemas/CatalogEntry" }
+                  source: { $ref: "#/components/schemas/CatalogSource" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /admin/catalog/check:
+    post:
+      operationId: postAdminCatalogCheck
+      summary: Check now for a newer OS list and newer distro images
+      responses:
+        "202": { description: The check is queued or already running }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
         default: { $ref: "#/components/responses/Error" }
   /admin/catalog/{key}/locations/{location_id}/enable:
     parameters:
@@ -4281,6 +4504,112 @@ paths:
         "422": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
         default: { $ref: "#/components/responses/Error" }
+  /placement_groups:
+    get:
+      operationId: getPlacementGroups
+      x-nebla-scope: project
+      summary: List the project's placement groups
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - name: label_selector
+          in: query
+          description: "Comma-separated terms: k=v, k!=v, k (has key) or !k (lacks key)"
+          schema: { type: string }
+        - name: name
+          in: query
+          description: Exact placement group name
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [placement_groups, meta]
+                properties:
+                  placement_groups:
+                    type: array
+                    items: { $ref: "#/components/schemas/PlacementGroup" }
+                  meta: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    post:
+      operationId: postPlacementGroups
+      x-nebla-scope: project
+      summary: Create a placement group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlacementGroupInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [placement_group]
+                properties:
+                  placement_group: { $ref: "#/components/schemas/PlacementGroup" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+  /placement_groups/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    get:
+      operationId: getPlacementGroup
+      x-nebla-scope: project
+      summary: Get a placement group
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlacementGroup" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    put:
+      operationId: putPlacementGroup
+      x-nebla-scope: project
+      summary: Rename a placement group or replace its labels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlacementGroupUpdate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlacementGroup" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deletePlacementGroup
+      x-nebla-scope: project
+      summary: Delete a placement group; its servers stay
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        default: { $ref: "#/components/responses/Error" }
   /networks:
     get:
       operationId: getNetworks
@@ -5085,6 +5414,7 @@ components:
         - server.detach_network
         - server.sync_firewalls
         - server.console_open
+        - server.move
         - volume.create
         - volume.update
         - volume.delete
@@ -5112,6 +5442,9 @@ components:
         - network.create
         - network.update
         - network.delete
+        - placement_group.create
+        - placement_group.update
+        - placement_group.delete
         - firewall.create
         - firewall.update
         - firewall.delete
@@ -5166,6 +5499,9 @@ components:
         - location.delete
         - location.sync_nodes
         - node.update
+        - node.move_server
+        - node.empty
+        - node.empty_stop
         - location_enrollment.create
         - location_enrollment.delete
         - location_enrollment.token_create
@@ -5179,6 +5515,7 @@ components:
         - os_template.enable
         - os_template.refresh
         - os_template.disable
+        - os_catalog.check
         - ip_pool.create
         - ip_pool.update
         - ip_pool.delete
@@ -5234,7 +5571,7 @@ components:
     AuditTopic:
       type: string
       description: The part of an event name before the dot. A webhook that follows a topic gets every event in it.
-      enum: [server, volume, snapshot, backup, floating_ip, primary_ip, network, firewall, ssh_key, api_token, project, member, invite, alert, webhook, session, user, passkey, settings, email_settings, sso_settings, location, node, location_enrollment, server_type, image, os_template, ip_pool, action, audit_log]
+      enum: [server, volume, snapshot, backup, floating_ip, primary_ip, network, placement_group, firewall, ssh_key, api_token, project, member, invite, alert, webhook, session, user, passkey, settings, email_settings, sso_settings, location, node, location_enrollment, server_type, image, os_template, os_catalog, ip_pool, action, audit_log]
     AlertMetric:
       type: string
       description: >-
@@ -5408,7 +5745,7 @@ components:
         next_before: { type: integer, format: int64, nullable: true, description: Pass as before to get the next page. Null on the last one. }
     AdminSettings:
       type: object
-      required: [self_signup, image_imports, require_two_factor, signup_domains, audit_retention_days]
+      required: [self_signup, image_imports, require_two_factor, signup_domains, audit_retention_days, os_catalog_online]
       properties:
         self_signup: { type: boolean }
         image_imports: { type: string, enum: [off, public, any] }
@@ -5418,6 +5755,7 @@ components:
           items: { type: string }
           description: Email domains new accounts may use, matched exactly. Empty allows any.
         audit_retention_days: { type: integer, description: How long audit log entries are kept. 0 keeps them forever. }
+        os_catalog_online: { type: boolean, description: Whether Nebla downloads newer OS lists. }
     AdminSettingsInput:
       type: object
       required: [self_signup]
@@ -5431,6 +5769,7 @@ components:
           maxItems: 100
           items: { type: string }
         audit_retention_days: { type: integer, description: 0 or 30 to 3650 }
+        os_catalog_online: { type: boolean }
     EmailSettings:
       type: object
       required: [source, host, port, security, username, from, password_set, env_available, needs_password]
@@ -5604,7 +5943,7 @@ components:
           properties:
             code:
               type: string
-              description: "Stable kind: failed, timed_out, unreachable, server_missing, server_gone, orphaned firewall_unenforced, power_off_required, release_pending or shutdown_timeout"
+              description: "Stable kind: failed, timed_out, unreachable, server_missing, server_gone, orphaned, firewall_unenforced, power_off_required, release_pending, shutdown_timeout, move_failed (the server is still where it was), move_failed_off (the same, but it is off now) or move_not_started (it moved but is off)"
             message: { type: string, description: Plain text safe to show members }
         started: { type: string, format: date-time }
         finished: { type: string, format: date-time, nullable: true }
@@ -5701,26 +6040,211 @@ components:
         end: { type: string, pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$", example: "06:00" }
     Node:
       type: object
-      required: [id, name, status, enabled, disk_storage_override, max_cpu, max_mem, cpu, mem, updated]
+      required: [id, name, status, enabled, disk_storage_override, memory_limit_percent, memory_promised, max_cpu, max_mem, cpu, mem, updated]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
         status: { type: string }
         enabled: { type: boolean }
         disk_storage_override: { type: string, description: "Empty uses the location's disk_storage" }
+        memory_limit_percent: { type: integer, description: "New servers stop when the promised memory reaches this share of max_mem; 0 means no limit" }
+        memory_promised: { type: integer, format: int64, description: "Bytes: the full memory of every server placed here, running or not" }
         max_cpu: { type: integer }
         max_mem: { type: integer, format: int64, description: Bytes }
         cpu: { type: number, format: double, description: "Load fraction 0-1" }
         mem: { type: integer, format: int64, description: Bytes }
         updated: { type: string, format: date-time }
+    PlacementStrategy:
+      type: string
+      enum: [spread, fill]
+      description: "spread picks the node with the most free memory; fill picks the fullest node that still has room"
+    MoveHow:
+      type: string
+      enum: [live, "off", restart, blocked]
+      description: >-
+        live moves the server while it runs; off moves a server that is switched off; restart shuts it down, moves it and
+        starts it again; blocked means it can't move, or, for a whole check, that Nebla chooses no node
+    MoveCheck:
+      type: object
+      description: >-
+        How a server can move, on the node Nebla itself would choose. how is blocked and node empty when Nebla chooses
+        none. The server may still be movable then: a target with needs_override can be named in a move with override.
+      required: [how, reason, restart_reason, firewall, pause, node, targets, notes]
+      properties:
+        how: { $ref: "#/components/schemas/MoveHow" }
+        reason: { type: string, description: "Why it can't move or why Nebla chooses no node; empty otherwise" }
+        restart_reason: { type: string, description: "Why it has to restart to move to node; empty unless how is restart" }
+        firewall:
+          type: boolean
+          description: "The server can move while running and has a firewall, which can be a few seconds late on the new node. The admin has to choose live or restart"
+        pause:
+          type: string
+          enum: ["", short, seconds]
+          description: "How long a live move to node pauses the server: short with a shared disk, seconds when disks are copied; empty unless how is live"
+        node: { type: string, description: "The node Nebla would move it to; empty when it chooses none" }
+        targets:
+          type: array
+          description: Every other node of the location; empty when no node was judged
+          items: { $ref: "#/components/schemas/MoveTarget" }
+        notes:
+          type: array
+          description: What won't follow the server to node, or to any other node when node is empty
+          items: { type: string }
+    MoveTarget:
+      type: object
+      required: [name, ok, needs_override, how, reason, restart_reason, pause, notes]
+      properties:
+        name: { type: string }
+        ok: { type: boolean, description: The server can be moved to this node }
+        needs_override: { type: boolean, description: "Nebla won't choose this node, but an admin may with override" }
+        how: { $ref: "#/components/schemas/MoveHow" }
+        reason: { type: string, description: "Why the node can't be used or needs override; empty otherwise" }
+        restart_reason: { type: string, description: "Why moving there means a restart, also on a node that needs override; empty unless how is restart" }
+        pause:
+          type: string
+          enum: ["", short, seconds]
+          description: As the check's pause, for a move to this node
+        notes:
+          type: array
+          description: What won't follow the server to this node
+          items: { type: string }
+    MoveInput:
+      type: object
+      properties:
+        node: { type: string, description: Name of the node to move to; Nebla chooses when omitted }
+        running:
+          type: string
+          enum: [live, restart]
+          description: "How a running server moves. Needed when it has to restart or has a firewall"
+        override: { type: boolean, description: Use a named node that is switched off for new servers or over its memory limit }
+    EmptyCheck:
+      type: object
+      description: What emptying a node would do if it started now
+      required: [servers, targets, snapshots, volumes, templates, other_guests, reason]
+      properties:
+        servers:
+          type: array
+          description: In the order they would move; those that can't come last
+          items: { $ref: "#/components/schemas/EmptyServer" }
+        targets:
+          type: array
+          description: The nodes that may take servers
+          items: { type: string }
+        snapshots: { type: integer, description: Snapshots that stay on the node }
+        volumes: { type: integer, description: Unattached volumes that stay on the node }
+        templates: { type: integer, description: Image templates that stay on the node }
+        other_guests: { type: integer, description: VMs and containers on the node that Nebla doesn't manage }
+        reason: { type: string, description: "Why nothing can start; the rest is empty then. Empty otherwise" }
+    EmptyServer:
+      type: object
+      required: [id, name, project, memory_mb, how, firewall, wait, node, reason, notes]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        project:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: integer, format: int64 }
+            name: { type: string }
+        memory_mb: { type: integer }
+        how: { $ref: "#/components/schemas/MoveHow" }
+        firewall: { type: boolean, description: "It has a firewall and can move while running, or has to wait, so firewall in the request decides how it goes" }
+        wait: { type: boolean, description: "It is blocked only for now. The run waits for it, up to an hour" }
+        node: { type: string, description: The node it would go to; empty when blocked }
+        reason: { type: string, description: Why it has to restart or can't move; empty otherwise }
+        notes:
+          type: array
+          description: What won't follow the server
+          items: { type: string }
+    EmptyInput:
+      type: object
+      properties:
+        restart: { type: boolean, description: Shut down and start again servers that can't move while running; they are skipped otherwise }
+        firewall:
+          type: string
+          enum: [live, restart]
+          description: How running servers with a firewall move. Needed when there are any
+    EmptyRun:
+      type: object
+      required: [id, node, status, reason, restart, firewall, started_by, started, finished, items]
+      properties:
+        id: { type: integer, format: int64 }
+        node: { type: string }
+        status:
+          type: string
+          enum: [running, stopping, done, stopped, failed]
+          description: "stopping finishes the open move first; done means that every server was tried"
+        reason: { type: string, description: "Why it failed, or what holds it up; empty otherwise" }
+        restart: { type: boolean }
+        firewall:
+          type: string
+          enum: ["", live, restart]
+        started_by: { type: string }
+        started: { type: string, format: date-time }
+        finished: { type: string, format: date-time, nullable: true }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/EmptyItem" }
+    EmptyItem:
+      type: object
+      required: [server_id, name, project, state, reason, since, to]
+      properties:
+        server_id: { type: integer, format: int64, nullable: true, description: Null once the server is deleted }
+        name: { type: string }
+        project: { type: string, description: Empty once the server is deleted }
+        state:
+          type: string
+          enum: [queued, waiting, moving, moved, not_started, skipped, failed, gone]
+          description: "waiting is tried again, up to an hour; not_started is on its new node but off; gone was deleted or left the node some other way"
+        reason: { type: string, description: "Why it waits, was skipped or failed, or what is left to do after its move" }
+        since: { type: string, format: date-time, nullable: true, description: Since when it is moving or waiting }
+        to: { type: string, description: The node of its move; empty when none started }
+    AdminNodeServer:
+      type: object
+      required: [id, name, project, status, memory_mb, disk_gb, placement_group, move]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        project:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: integer, format: int64 }
+            name: { type: string }
+        status: { type: string }
+        memory_mb: { type: integer }
+        disk_gb: { type: integer }
+        placement_group:
+          type: object
+          nullable: true
+          required: [id, name]
+          properties:
+            id: { type: integer, format: int64 }
+            name: { type: string }
+        move:
+          type: object
+          nullable: true
+          description: The server's open move, or its last one
+          required: [id, action_id, status, from, to, started, finished, note]
+          properties:
+            id: { type: integer, format: int64 }
+            action_id: { type: integer, format: int64 }
+            status: { type: string, enum: [running, success, error] }
+            from: { type: string, description: The node the server was on }
+            to: { type: string, description: The node the move was meant for }
+            started: { type: string, format: date-time }
+            finished: { type: string, format: date-time, nullable: true }
+            note: { type: string, description: "What it waits for, why it failed or what was left behind; empty when there is nothing to say" }
     NodeInput:
       type: object
       properties:
         enabled: { type: boolean }
         disk_storage_override: { type: string, description: "Empty clears the override" }
+        memory_limit_percent: { type: integer, description: "10 to 400; 0 removes the limit" }
     AdminLocation:
       type: object
-      required: [id, name, description, pve, disk_storage, iso_storage, import_storage, volume_storage, volume_storage_ok, backup_storage, backup_storage_ok, password_reset_ok, backup_window, backups_on_other_storage, snapshot_storage, firewall_enabled, nodes, sdn_zone, vnet_prefix, private_networks, created, updated]
+      required: [id, name, description, pve, disk_storage, iso_storage, import_storage, volume_storage, volume_storage_ok, backup_storage, backup_storage_ok, password_reset_ok, move_ok, backup_window, backups_on_other_storage, snapshot_storage, placement_strategy, firewall_enabled, nodes, sdn_zone, vnet_prefix, private_networks, created, updated]
       properties:
         id: { type: integer, format: int64 }
         name: { type: string }
@@ -5738,12 +6262,14 @@ components:
         backup_storage: { type: string, description: "Empty means backups are off" }
         backup_storage_ok: { type: boolean, description: "Read-only: whether the token may use the backup storage and run backups" }
         password_reset_ok: { type: boolean, description: "Read-only: whether the token may set guest passwords through the agent" }
+        move_ok: { type: boolean, description: "Read-only: whether the token may move servers between nodes" }
         backup_window: { $ref: "#/components/schemas/BackupWindow" }
         backups_on_other_storage: { type: integer, description: "Read-only: backups of this location kept on a storage other than backup_storage" }
         sdn_zone: { type: string, nullable: true, description: The SDN zone holding the private network VNets; null when private networks are off }
         vnet_prefix: { type: string }
         private_networks: { $ref: "#/components/schemas/PrivateNetworkPool" }
         snapshot_storage: { type: string, description: "Empty uses each node's disk storage" }
+        placement_strategy: { $ref: "#/components/schemas/PlacementStrategy" }
         nodes:
           type: array
           items: { $ref: "#/components/schemas/Node" }
@@ -5979,7 +6505,7 @@ components:
         error: { type: string }
     CatalogLocationState:
       type: object
-      required: [location_id, available, reason, state, nodes]
+      required: [location_id, available, reason, state, nodes, update_available]
       properties:
         location_id: { type: integer, format: int64 }
         available: { type: boolean }
@@ -5988,6 +6514,7 @@ components:
         nodes:
           type: array
           items: { $ref: "#/components/schemas/CatalogNode" }
+        update_available: { type: boolean, description: A ready template's distro image or CPU type has changed since it was built. }
     CatalogLocationResult:
       type: object
       required: [location]
@@ -5995,16 +6522,31 @@ components:
         location: { $ref: "#/components/schemas/CatalogLocationState" }
     CatalogEntry:
       type: object
-      required: [key, description, os_flavor, os_version, retired, locations]
+      required: [key, system, summary, description, os_flavor, os_version, eol, retired, locations]
       properties:
         key: { type: string }
+        system: { type: string, description: The operating system's name, without the version. }
+        summary: { type: string }
         description: { type: string }
         os_flavor: { type: string }
         os_version: { type: string }
+        eol: { type: string, format: date, nullable: true, description: When the distro stops supporting this version. }
         retired: { type: boolean }
         locations:
           type: array
           items: { $ref: "#/components/schemas/CatalogLocationState" }
+    CatalogSource:
+      type: object
+      required: [online, built_in, checking, serial, published_at, checked_at, error]
+      description: The OS list in use and how the last check went.
+      properties:
+        online: { type: boolean, description: The os_catalog_online setting. }
+        built_in: { type: boolean, description: The list shipped with this version is in use. }
+        checking: { type: boolean, description: A check is queued or running. }
+        serial: { type: integer, format: int64 }
+        published_at: { type: string, format: date-time }
+        checked_at: { type: string, format: date-time, nullable: true }
+        error: { type: string, description: What went wrong in the last check; empty if nothing did. }
     Image:
       type: object
       required: [id, name, description, os_flavor, os_version, locations]
@@ -6253,6 +6795,7 @@ components:
             properties:
               firewall: { type: integer, format: int64 }
         backups: { $ref: "#/components/schemas/BackupSettings" }
+        placement_group: { type: string, description: "Placement group id or name; its servers never share a host. Refused with 422 placement_group_full when every host with room holds one already. A member that is being moved counts on both hosts until its move ends" }
         networks:
           type: array
           description: Private networks to join at creation, at most 3, all in the server's location
@@ -6269,6 +6812,7 @@ components:
         name: { type: string }
         labels: { $ref: "#/components/schemas/Labels" }
         backups: { $ref: "#/components/schemas/BackupSettings" }
+        placement_group: { type: string, description: "Placement group id or name; empty leaves the group. Refused with 409 placement_group_conflict when the server shares a host with one of the group's servers. A member that is being moved counts on both hosts until its move ends" }
     RebuildInput:
       type: object
       description: Give image or snapshot, not both
@@ -6316,7 +6860,7 @@ components:
         ip: { type: string }
     Server:
       type: object
-      required: [rescue, protection, id, name, status, location, server_type, image, snapshot, os_flavor, os_version, public_net, labels, disk_gb, firewalls, volumes, backups, private_net, created, ip_change_reruns_cloud_init]
+      required: [rescue, protection, id, name, status, location, server_type, image, snapshot, os_flavor, os_version, public_net, labels, disk_gb, firewalls, volumes, backups, private_net, placement_group, created, ip_change_reruns_cloud_init]
       properties:
         rescue: { $ref: "#/components/schemas/ServerRescue" }
         protection: { $ref: "#/components/schemas/ServerProtection" }
@@ -6357,6 +6901,14 @@ components:
                 properties:
                   id: { type: integer, format: int64 }
                   ip: { type: string }
+        placement_group:
+          type: object
+          nullable: true
+          description: The placement group the server is in
+          required: [id, name]
+          properties:
+            id: { type: integer, format: int64 }
+            name: { type: string }
         private_net:
           type: array
           description: The private networks the server is on
@@ -6427,6 +6979,42 @@ components:
           type: string
           enum: [creating, available, attached, deleting, missing, error]
         linux_device: { type: string, description: "Stable path inside the server, e.g. /dev/disk/by-id/virtio-nb-vol-1" }
+        created: { type: string, format: date-time }
+    PlacementGroupInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, pattern: "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$" }
+        labels: { $ref: "#/components/schemas/Labels" }
+    PlacementGroupUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        labels: { $ref: "#/components/schemas/Labels" }
+    PlacementGroupMember:
+      type: object
+      required: [server, name]
+      properties:
+        server: { type: integer, format: int64 }
+        name: { type: string }
+    PlacementGroup:
+      type: object
+      description: Servers that are never placed on the same host. A member that is being moved counts on both hosts until its move ends
+      required: [id, name, labels, servers, separated, conflicts, created]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        labels: { $ref: "#/components/schemas/Labels" }
+        servers:
+          type: array
+          items: { $ref: "#/components/schemas/PlacementGroupMember" }
+        separated: { type: boolean, description: False when servers share a host because one was moved outside Nebla }
+        conflicts:
+          type: array
+          description: The servers that share a host, one list per host
+          items:
+            type: array
+            items: { $ref: "#/components/schemas/PlacementGroupMember" }
         created: { type: string, format: date-time }
     NetworkInput:
       type: object

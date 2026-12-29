@@ -41,6 +41,7 @@ export const API_RESOURCES = [
   { slug: 'images', segment: 'images', title: 'Images', guide: '/docs/admin' },
   { slug: 'ssh-keys', segment: 'ssh_keys', title: 'SSH keys', guide: '/docs/projects' },
   { slug: 'servers', segment: 'servers', title: 'Servers', guide: '/docs/servers' },
+  { slug: 'placement-groups', segment: 'placement_groups', title: 'Placement groups', guide: '/docs/placement-groups' },
   { slug: 'volumes', segment: 'volumes', title: 'Volumes', guide: '/docs/volumes' },
   { slug: 'snapshots', segment: 'snapshots', title: 'Snapshots', guide: '/docs/snapshots' },
   { slug: 'firewalls', segment: 'firewalls', title: 'Firewalls', guide: '/docs/firewalls' },
