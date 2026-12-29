@@ -18,6 +18,7 @@ export const DOCS = [
   '/docs/floating-ips',
   '/docs/alerts',
   '/docs/placement-groups',
+  '/docs/apps',
   '/docs/configuration',
   '/docs/email',
   '/docs/sign-in',
